@@ -7,6 +7,8 @@ description: Memória completa do projeto Carga, o app (PWA) de treino e saúde 
 
 O Carga é um app pessoal de treino e saúde para duas pessoas: **Samuel** e **Carol**. Cada um usa o próprio celular e tem o próprio perfil. Começou como um "Hevy melhorado" e quer chegar ao **app de saúde mais completo do mercado**, reunindo treino, dieta, água, medidas, metas e gráficos num só lugar. Leia esta página inteira antes de mexer no projeto. Os detalhes estão nos arquivos de `references/`, indicados em cada seção.
 
+> **Estado atual: v134 (08/11/2026).** Para retomar num chat novo, leia primeiro `references/continuar-novo-chat.md`: tem o resumo do que existe, o passo a passo de entrega e as armadilhas. O histórico versão a versão está em `references/funcionalidades.md`, que é a fonte mais atualizada. O `roadmap.json` está parado desde 18/10.
+
 ## Objetivo (visão do produto)
 
 Ser o app mais completo para acompanhar a saúde:
@@ -21,15 +23,19 @@ O que já existe e o que falta está em `references/roadmap.md`. Lá também est
 ## Regras que o usuário definiu (não quebrar)
 
 1. **Sem rede social.** Nada de feed de outras pessoas, seguidores, curtidas ou comentários. Também nada de compartilhar em WhatsApp, Instagram ou outros apps sociais. O app serve só para treino, desempenho e sugestões de melhoria.
-2. **Sem login nem servidor.** Os dados ficam no aparelho (localStorage e IndexedDB). Backup e importação são por arquivo.
-3. **Perfis separados.** Samuel e Carol têm dados 100% separados e alternam pelo Perfil.
+2. **Sem servidor.** Os dados ficam no aparelho (localStorage e IndexedDB). Backup e importação são por arquivo.
+3. **Login define o perfil (v111–v112).**
+   - Na abertura, uma tela pede **usuário e senha**.
+   - Samuel e Carol entram com o próprio nome e a senha de sempre, conferida pelo hash `LOCK`.
+   - "Novo usuário" cria nome e senha **só neste aparelho**: `carga.users`, PBKDF2 com sal próprio.
+   - Cada um vê só o próprio perfil. Não existe mais "Trocar perfil"; há **Sair** em Configurações.
 4. **Tudo em português do Brasil**, com tom direto e amigável, sem jargão técnico na interface.
 5. **Referências: Hevy (treino) e Samsung Health (Nutrição, Exercícios, pictogramas).** Quando o usuário mandar prints ou vídeos, analise quadro a quadro e reproduza o comportamento com fidelidade, mas com desenhos próprios (nunca copiar imagens dos apps). Exemplo: a abertura atual foi copiada do vídeo dele.
 6. **Calorias vêm do relógio.** No fim do treino, um pop-up pede as calorias **ativas** que o relógio mostrou (Samsung Health ou app Fitness), e o valor é salvo direto no treino. Nos exercícios avulsos (aba Exercícios) as calorias são **obrigatórias** para salvar; distância, duração e frequência cardíaca média são opcionais e só informativas. **Nenhuma fórmula usa frequência cardíaca**; o número do relógio é o que vale.
-7. **Cor de destaque e tema mandam em tudo.** Realces, gráficos, mapa corporal e avatar de água seguem a cor de destaque. A exceção é a marca: logo, ícone e abertura ficam sempre no verde da marca.
+7. **Cor de destaque e tema mandam em tudo.** Realces, gráficos, mapa corporal, artes dos exercícios e avatar de água seguem a cor de destaque. A exceção é a marca: logo, ícone, abertura e login usam, desde a v131, **fundo preto e símbolo holográfico** (verde → azul → lilás, `HOLO` em `tools/logo.py`). As outras 9 opções de cor estão em `tools/icone-opcoes/`. Num PWA, o app não consegue trocar o próprio ícone.
 8. **O sexo do perfil define as figuras.** O perfil feminino usa as figuras femininas (mapa corporal, avatar de água, miniaturas de filtro) e o masculino as masculinas. Enquanto o sexo não for preenchido, `visSex()` usa feminino para o perfil da Carol.
-9. **Senha de entrada.** É fixa e igual nos dois celulares. O código guarda só o hash; nunca registre a senha em texto puro em lugar nenhum, porque o repositório é público.
-10. **Todo preenchimento fica só na aba Perfil** (Meus dados, medidas, metas de nutrição e de água, configurações). Outras abas só mostram avisos que levam para lá pela ação `goPf`, que troca para a aba Perfil. Lançamentos do dia (refeições, copos de água, exercícios, calorias do treino) ficam nas próprias abas.
+9. **Senha de entrada.** É fixa e igual para Samuel e Carol. O código guarda só o hash (`LOCK.hash`); nunca registre a senha em texto puro em lugar nenhum (código, skill, commits, chat), porque o repositório é público. Quem precisar dela pergunta ao usuário.
+10. **Todo preenchimento fica só na aba Configurações** (antiga Perfil; id interno `perfil`) (Meus dados, medidas, metas de nutrição e de água, configurações). Outras abas só mostram avisos que levam para lá pela ação `goPf`, que troca para a aba Perfil. Lançamentos do dia (refeições, copos de água, exercícios, calorias do treino) ficam nas próprias abas.
 11. **Só o que funciona offline.** Nada que dependa de GPS, mapa, cronômetro ao vivo ou leitura do relógio/Health Connect. Integração com Health Connect só exigiria app nativo Android; está aguardando decisão do usuário.
 12. **A meta do dia é: meta base (rotina × objetivo) + exercício do relógio por inteiro − consumido.** Modo "Pelo relógio" é o padrão; os dias de treino por semana são escolhidos no perfil e só mexem nas calorias no modo "Pelo nível".
 13. **Tudo o que muda com o tempo tem histórico e comparação** (Evolução do corpo: semana a semana, mês a mês, desde o início e ano contra ano).
@@ -51,7 +57,8 @@ O que já existe e o que falta está em `references/roadmap.md`. Lá também est
 
 - Página única: `app.html` (HTML + CSS + JS). `python3 build.py` gera `dist/index.html` e copia manifesto, service worker, ícones e `img/`.
 - Estado global `S`, com configurações do perfil em `S.profile`. Cada tela é uma função em `VIEWS.<nome>` que devolve HTML. As ações usam `data-a="..."` e são tratadas no objeto `A`.
-- Abas (6), nesta ordem: Início, Treino, Exercícios, Nutrição, Água e Perfil (Exercícios ao lado de Treino, pedido do usuário).
+- Abas (6), nesta ordem: **Início, Musculação, Cardio, Nutrição, Água e Configurações**. Os ids internos continuam `inicio`, `treino`, `exercicios`/`ativ`, `dieta`, `agua` e `perfil`.
+- **Rolagem (v129):** quem rola é o `#app`, não a página. Use `SC().scrollTop` e `SC().scrollTo()`; nunca use `scrollY` ou `window.scrollTo`. No treino, ações que mudam um só exercício chamam `exRefresh(i)`, nunca `rerender()`. Os dois evitam que a tela pule no iPhone.
 - Versão atual visível no rodapé de Configurações (`APP_V`, vem do `CACHE` do `sw.js`). Desde a v59 o app compara com `version.json` publicado ao abrir/voltar e se recarrega sozinho (`checkUpdate`/`hardReload`); botão manual "Verificar e atualizar o app" em Configurações. Detalhes em `references/publicacao-github.md`.
 - Dados por perfil em `carga.v1.<id>`; dados do aparelho compartilhados entre perfis em `carga.shared` (receitas).
 - Prévia publicada como Artifact: https://claude.ai/artifact/VtiM8zsMVrkBCHTSnkvoJ6. Republique com o mesmo `file_path`. Quando as imagens mudarem, passe `files` com `img/...`.
@@ -63,8 +70,17 @@ O que já existe e o que falta está em `references/roadmap.md`. Lá também est
 2. Aumente o número do `CACHE` em `sw.js` (`carga-vNN`), senão o celular continua com a versão antiga.
 3. Rode `python3 build.py`.
 4. Teste com Playwright em `dist/`. Sirva com `python3 -m http.server 8765` dentro de `dist/` (em segundo plano) e use `NODE_PATH=$(npm root -g)`. Para pular a senha, grave `sessionStorage['carga.ok']` com o hash de `LOCK`; para não cair no reset geral, grave `localStorage['carga.reset']='2026-10-17'` antes de semear dados. Confira erros de console e tire prints.
-5. Faça o commit com autor `Samuel Costa <samuel.costa@unilever.com>`, seguindo as regras de atribuição da sessão, e `git push origin main`. O GitHub Actions publica no Pages; confira com `gh run list -R xSam10-10/Carga --limit 1`.
+5. Faça o commit com autor `Samuel Costa <samuel.costa@unilever.com>`, seguindo as regras de atribuição da sessão. **Antes do push**, troque o committer:
+   - `git -c user.name=Claude -c user.email=noreply@anthropic.com commit --amend --no-edit`, porque o hook de parada exige committer verificado;
+   - depois `git push origin main`. O GitHub Actions publica no Pages; confira com `gh run list -R xSam10-10/Carga --limit 1`.
 6. Republique o Artifact de prévia.
+   - **Se a publicação for recusada** por "versão mais nova de outra sessão":
+     1. Leia a cópia salva.
+     2. Faça um merge de 3 vias (`git merge-file`) com base na última versão publicada por você.
+     3. Para o bloco `EXR`, junte as artes dos dois lados (`tools/build_exr.py` converte data URLs em arquivos).
+     4. Publique de novo.
+     Já aconteceu duas vezes (v122 e v124).
+   - Imagens novas em `img/` sobem com `files`.
 7. Mande prints ao usuário (zips só se ele pedir).
 8. Atualize o roadmap e o painel visual (seção abaixo) e, se aprendeu algo novo, esta skill.
 
@@ -93,6 +109,7 @@ GitHub e Pages (site no ar em https://xsam10-10.github.io/Carga/): `references/p
 | Visão, status de cada módulo, próximos passos e sugestões | `references/roadmap.md` |
 | GitHub, Pages, zips, instalação no celular | `references/publicacao-github.md` |
 | Decisões tomadas e o motivo de cada uma | `references/decisoes.md` |
+| **Como retomar num chat novo** (estado atual, passo a passo, armadilhas, texto para colar) | `references/continuar-novo-chat.md` |
 
 ## Arquivos-fonte guardados nesta skill (`assets/`)
 
