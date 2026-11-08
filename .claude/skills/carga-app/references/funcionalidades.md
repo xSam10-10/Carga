@@ -236,3 +236,4 @@
 - v131 — Ícone e abertura na opção 10 (Preto + Holográfico). As 10 opções ficam em tools/icone-opcoes/.
 - v132 — Correção do iPhone no treino: marcar série / Reps a mais não faz mais a tela pular (exRefresh troca só o cartão do exercício em vez de redesenhar a tela).
 - v133 — Treino: botão "− Remover série" ao lado de "+ Adicionar série" (rmSet remove a última; pede confirmação se ela já foi marcada) e dica "para remover uma série específica, toque no número dela" (menu Tipo de série → Remover série N). addSet/setType/remover usam exRefresh (sem pulo no iPhone).
+- v134 — Lembretes: dias da semana (rm.days 0–6; vazio = todos). Formulário com 7 botões (Dom…Sáb) + atalhos Todos os dias / Seg a sex / Fim de semana; remSlots só gera horários nos dias marcados (alerta, sino, cartão do Início e adesão do calendário respeitam). Lista mostra os dias e o próximo aviso com o dia da semana; botão lápis Editar em cada lembrete (antes só tocando no nome).
