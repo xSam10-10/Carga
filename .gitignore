@@ -1,2 +1,5 @@
 tools/.cache/
 __pycache__/
+tools/teste/.site/
+tools/teste/snap*.json
+tools/teste/*.png

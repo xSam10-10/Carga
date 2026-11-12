@@ -1,6 +1,6 @@
 # Como continuar o Carga num chat novo
 
-Última atualização: **08/11/2026, versão v134**. Tudo o que foi feito está no GitHub (`xSam10-10/Carga`, branch `main`). Nada depende do chat antigo.
+Última atualização: **12/11/2026, versão v135**. Tudo o que foi feito está no GitHub (`xSam10-10/Carga`, branch `main`). Nada depende do chat antigo.
 
 ## 1. Onde está cada coisa
 
@@ -15,7 +15,7 @@
 | Opções de cor do ícone | `tools/icone-opcoes/opcao-1..10.svg` (escolhida: 10) |
 | Pacote da skill para instalar no perfil do Claude | `entregas/carga-app.skill` |
 
-## 2. O que o app faz hoje (v134)
+## 2. O que o app faz hoje (v135)
 
 **Entrada e perfis**
 - Tela de login (usuário e senha). Samuel e Carol usam a senha de sempre; ela está guardada só como hash, nunca em texto.
@@ -66,7 +66,7 @@
 ## 3. Passo a passo de cada entrega
 
 1. Edite `app.html` (ou um gerador em `tools/`).
-2. Aumente `CACHE` em `sw.js` (`carga-vNN`); a próxima versão é a **v135**.
+2. Aumente `CACHE` em `sw.js` (`carga-vNN`); a próxima versão é a **v136**.
 3. Rode `python3 build.py`.
 4. Teste com Playwright em `dist/`:
    - sirva com `cd dist && python3 -m http.server 8765` e rode o node com `NODE_PATH=$(npm root -g)`;
@@ -92,6 +92,8 @@
 - **Nomes iguais** no JS: já houve colisão de `fPick` (v64) e `BUILTIN` (v111). Antes de criar uma constante global, procure se o nome já existe.
 - **Template strings aninhadas** (`${ctl?`...`:''}`): confira com `node --check` no script extraído antes de publicar.
 - **Outras sessões** publicaram no Artifact sem fazer push no GitHub (v122, v124). Sempre faça `git fetch` e `Artifact list` antes de começar.
+- **Funções usadas em `load()`** (roda no início, antes do resto do script) precisam ser `function` declaradas, nunca `const`: com `const` dá erro, o `try` engole e o app abre **vazio** e grava por cima dos dados (v135, `packSet`).
+- **Testes automáticos:** `tools/teste/README.md` (robô de cliques, desempenho com 600 treinos, estouro de largura). Rode o robô antes de entregas grandes.
 - **Proxy:** o `github.io` está bloqueado no ambiente na nuvem; confira o deploy pelo `gh run list`.
 - **Áudio transcrito:** "Heavy" ou "Have" = Hevy; "alter" = halter.
 
@@ -110,7 +112,7 @@
 ```
 Vamos continuar o projeto Carga (meu app de treino e saúde). O repositório é xSam10-10/Carga no GitHub.
 Antes de qualquer coisa, leia a skill do projeto em .claude/skills/carga-app/ — primeiro SKILL.md e depois
-references/continuar-novo-chat.md — e siga a rotina de entrega descrita lá (versão atual v134, a próxima é v135).
+references/continuar-novo-chat.md — e siga a rotina de entrega descrita lá (versão atual v135, a próxima é v136).
 O app publicado é https://xsam10-10.github.io/Carga/ e a prévia é o Artifact
 https://claude.ai/artifact/VtiM8zsMVrkBCHTSnkvoJ6 (republique nele, nunca crie outro).
 Faça git fetch e confira se o Artifact tem versão mais nova antes de mexer.

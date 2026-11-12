@@ -7,7 +7,7 @@ description: Memória completa do projeto Carga, o app (PWA) de treino e saúde 
 
 O Carga é um app pessoal de treino e saúde para duas pessoas: **Samuel** e **Carol**. Cada um usa o próprio celular e tem o próprio perfil. Começou como um "Hevy melhorado" e quer chegar ao **app de saúde mais completo do mercado**, reunindo treino, dieta, água, medidas, metas e gráficos num só lugar. Leia esta página inteira antes de mexer no projeto. Os detalhes estão nos arquivos de `references/`, indicados em cada seção.
 
-> **Estado atual: v134 (08/11/2026).** Para retomar num chat novo, leia primeiro `references/continuar-novo-chat.md`: tem o resumo do que existe, o passo a passo de entrega e as armadilhas. O histórico versão a versão está em `references/funcionalidades.md`, que é a fonte mais atualizada. O `roadmap.json` está parado desde 18/10.
+> **Estado atual: v135 (12/11/2026).** Para retomar num chat novo, leia primeiro `references/continuar-novo-chat.md`: tem o resumo do que existe, o passo a passo de entrega e as armadilhas. O histórico versão a versão está em `references/funcionalidades.md`, que é a fonte mais atualizada. O `roadmap.json` está parado desde 18/10.
 
 ## Objetivo (visão do produto)
 
